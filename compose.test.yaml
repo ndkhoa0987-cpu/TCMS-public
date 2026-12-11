@@ -1,0 +1,81 @@
+name: tcms-test
+
+x-test-database: &test-database
+  APP_ENV: test
+  DB_NAME: TCMS_TEST
+  DB_TRUST_SERVER_CERTIFICATE: "yes"
+
+services:
+  db:
+    environment:
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2300"
+    mem_limit: 3g
+
+  backend:
+    image: tcms-backend:b01-04
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      <<: *test-database
+      DB_USER: tcms_test_app
+
+  frontend:
+    image: tcms-frontend:b01-05
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+
+  frontend-tests:
+    image: tcms-frontend:b01-05-test
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: test
+    profiles: [checks]
+    environment:
+      TCMS_WEB_URL: http://frontend:8080
+    init: true
+    shm_size: 512m
+    networks: [app]
+
+  db-admin: &db-admin
+    image: tcms-backend:b01-04
+    pull_policy: never
+    profiles: [ops]
+    command: [python, -m, scripts.db.migrate]
+    environment:
+      <<: *test-database
+      DB_HOST: db
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set the migration database password}
+    networks:
+      - database
+
+  db-provision:
+    <<: *db-admin
+    command: [python, -m, scripts.db.provision]
+    environment:
+      <<: *test-database
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set the migration database password}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set the SQL Server bootstrap password}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend-tests:
+    image: tcms-backend:b01-04-test
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
+    profiles: [checks]
+    environment:
+      <<: *test-database
+      DB_HOST: db
+      DB_USER: tcms_test_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+    networks:
+      - database

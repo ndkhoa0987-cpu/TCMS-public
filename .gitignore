@@ -1,0 +1,36 @@
+# Local environment and private credentials
+.env
+.env.*
+!/.env.example
+secrets/
+*.key
+*.pfx
+*.p12
+
+# Local data, source workbooks and database backups
+/data/
+/backups/
+/volumes/
+*.[xX][lL][sS]*
+*.bak
+*.mdf
+*.ndf
+*.ldf
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Frontend and test build outputs
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/

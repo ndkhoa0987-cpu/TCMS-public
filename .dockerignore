@@ -1,0 +1,34 @@
+# Git metadata, local configuration and credentials
+**/.git
+**/.env
+**/.env.*
+**/secrets
+**/*.key
+**/*.pfx
+**/*.p12
+
+# Data and backups excluded from root and nested build contexts
+**/data
+**/backups
+**/volumes
+**/*.[xX][lL][sS]*
+**/*.bak
+**/*.mdf
+**/*.ndf
+**/*.ldf
+
+# Host dependencies and generated output
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/.coverage
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/playwright-report
+**/test-results

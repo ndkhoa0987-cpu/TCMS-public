@@ -1,0 +1,32 @@
+# Apply after compose.test.yaml via scripts/ci/run.py.
+x-backend-image: &backend-image ${TCMS_CI_PROJECT:?Use scripts/ci/run.py}-backend
+
+services:
+  db:
+    # SQL Server uses the container's writable layer for this run.
+    volumes: !reset []
+
+  backend:
+    image: *backend-image
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+
+  db-admin:
+    image: *backend-image
+
+  db-provision:
+    image: *backend-image
+
+  backend-tests:
+    image: ${TCMS_CI_PROJECT:?Use scripts/ci/run.py}-backend-tests
+
+  frontend:
+    image: ${TCMS_CI_PROJECT:?Use scripts/ci/run.py}-frontend
+
+  frontend-tests:
+    image: ${TCMS_CI_PROJECT:?Use scripts/ci/run.py}-frontend-tests
+
+volumes: !reset {}

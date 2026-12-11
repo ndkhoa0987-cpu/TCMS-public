@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-CU7-ubuntu-22.04@sha256:fa0dcf206087759fe6dad4cc02bfa88d97439085e548fbca9039330519c0cf1d
+    environment:
+      ACCEPT_EULA: ${MSSQL_ACCEPT_EULA:?Set MSSQL_ACCEPT_EULA in the environment file}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set the SQL Server bootstrap password}
+    volumes:
+      - db_data:/var/opt/mssql
+    networks:
+      - database
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 2 -Q "SET NOCOUNT ON; SELECT 1" >/dev/null
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+
+  backend:
+    environment:
+      DB_HOST: db
+      DB_PORT: "1433"
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+      DB_ENCRYPT: "yes"
+    networks:
+      - app
+      - database
+
+  frontend:
+    networks:
+      - app
+
+networks:
+  app:
+  database:
+    internal: true
+
+volumes:
+  db_data:

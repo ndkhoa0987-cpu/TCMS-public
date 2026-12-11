@@ -1,0 +1,24 @@
+name: tcms-prod
+
+# Validate configuration only until an authorized deployment and TLS setup.
+services:
+  db:
+    image: ${MSSQL_PROD_IMAGE:?Set the approved production SQL Server image}
+    environment:
+      MSSQL_PID: ${MSSQL_PROD_PID:?Set the licensed production edition}
+    networks:
+      database:
+        aliases:
+          - ${DB_PROD_TLS_HOST:?Set the database hostname matching its TLS certificate}
+
+  backend:
+    image: ${BACKEND_PROD_IMAGE:?Set the approved production backend image}
+    environment:
+      APP_ENV: prod
+      DB_NAME: TCMS_DB
+      DB_HOST: ${DB_PROD_TLS_HOST:?Set the database hostname matching its TLS certificate}
+      DB_USER: ${DB_PROD_USER:?Set the production runtime principal}
+      DB_TRUST_SERVER_CERTIFICATE: "no"
+
+  frontend:
+    image: ${FRONTEND_PROD_IMAGE:?Set the approved production frontend image}
